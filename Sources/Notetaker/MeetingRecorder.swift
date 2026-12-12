@@ -154,6 +154,8 @@ final class MeetingRecorder: ObservableObject {
         withWhom = "Acme Dental"
         copilotIsAvailable = true
         latestMeetingFolder = summaryFolder
+        micLevel = 0.62
+        systemLevel = 0.38
     }
 
     // MARK: - Record

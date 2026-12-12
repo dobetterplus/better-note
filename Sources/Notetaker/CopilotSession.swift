@@ -42,6 +42,26 @@ final class CopilotSession: ObservableObject {
     /// True when Chris has no `Discovery Playbook.md`, so the panel can say so.
     @Published private(set) var playbookIsMissing = false
 
+    /// `--selftest --snapshot` only: made-up lines so the panel can be drawn off screen.
+    func loadSnapshotDemo(expanded: Bool) {
+        func make(_ id: String, _ kind: CopilotKind, _ text: String, _ why: String, asked: Bool = false) -> CopilotSuggestion {
+            var item = CopilotSuggestion(id: id, kind: kind, text: text, why: why, bornAtElapsed: 0)
+            if asked { item.askedAtElapsed = 60 }
+            return item
+        }
+        suggestions = [
+            make("1", .ask, "How many front-desk staff handle scheduling today?", "They mentioned missed calls twice."),
+            make("2", .probe, "What happens to a patient who calls after 5 pm?", "Hours came up but not the after-hours flow."),
+            make("3", .conflict, "Earlier: two locations. Now: three. Which is right?", "Acme Dental gave both numbers."),
+        ]
+        history = [
+            make("0", .ask, "Who decides on new software?", "", asked: true),
+            make("h", .probe, "How are no-shows tracked now?", ""),
+        ]
+        footer = .listening
+        isExpanded = expanded
+    }
+
     // MARK: - Inside
 
     private var folder: URL?

@@ -390,101 +390,121 @@ final class NotetakerAppDelegate: NSObject, NSApplicationDelegate, ObservableObj
 
 struct ContentView: View {
     @EnvironmentObject private var recorder: MeetingRecorder
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        VStack(spacing: 18) {
+        VStack(spacing: 0) {
             header
 
-            Button(action: recorder.toggle) {
-                HStack(spacing: 8) {
+            VStack(spacing: 16) {
+                Button(action: recorder.toggle) {
+                    HStack(spacing: 8) {
+                        if recorder.isRecording {
+                            Circle().fill(Color.white).frame(width: 8, height: 8)
+                        } else {
+                            PlusMark(size: 12)
+                        }
+                        Text(recorder.isRecording ? "Stop" : "Record")
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(BrandButtonStyle(
+                    fill: recorder.isRecording ? Theme.stop : nil,
+                    label: .white
+                ))
+                .disabled(recorder.isBusy)
+                .opacity(recorder.isBusy ? 0.5 : 1)
+
+                Text(TranscriptWriter.clock(recorder.elapsed))
+                    .font(Theme.font(34, .light))
+                    .monospacedDigit()
+                    .foregroundStyle(recorder.isRecording ? Theme.ink : Theme.inkSoft)
+
+                VStack(alignment: .leading, spacing: 10) {
+                    SectionLabel(text: "LEVELS")
+                    LevelMeter(label: "Mic", level: recorder.micLevel)
+                    LevelMeter(label: "Their side", level: recorder.systemLevel)
                     if recorder.isRecording {
-                        Circle().fill(Theme.ink).frame(width: 8, height: 8)
-                    }
-                    Text(recorder.isRecording ? "Stop" : "Record")
-                }
-            }
-            .buttonStyle(BrandButtonStyle(
-                fill: recorder.isRecording ? Theme.stop : Theme.gold,
-                label: recorder.isRecording ? Theme.ink : Theme.goldInk
-            ))
-            .disabled(recorder.isBusy)
-            .opacity(recorder.isBusy ? 0.5 : 1)
-
-            Text(TranscriptWriter.clock(recorder.elapsed))
-                .font(Theme.font(34, .light))
-                .monospacedDigit()
-                .foregroundStyle(recorder.isRecording ? Theme.ink : Theme.inkSoft)
-
-            VStack(spacing: 10) {
-                LevelMeter(label: "Mic", level: recorder.micLevel)
-                LevelMeter(label: "Their side", level: recorder.systemLevel)
-            }
-
-            if recorder.isRecording {
-                Text(recorder.liveTextStatus)
-                    .font(Theme.font(11))
-                    .foregroundStyle(Theme.inkSoft)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                if let notice = recorder.audioNotice {
-                    Text(notice)
-                        .font(Theme.font(11))
-                        .foregroundStyle(Theme.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-            }
-
-            ScreenOptions()
-
-            Rectangle().fill(Theme.line).frame(height: 1)
-
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                if recorder.isBusy {
-                    ProgressView().controlSize(.small).tint(Theme.gold)
-                }
-                Text(recorder.statusText)
-                    .font(Theme.font(12))
-                    .foregroundStyle(Theme.ink)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 8)
-            }
-
-            if let label = recorder.lastMeetingLabel {
-                Text("Last meeting: \(label)")
-                    .font(Theme.font(11))
-                    .foregroundStyle(Theme.inkSoft)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-
-            HStack(spacing: 10) {
-                Button("Open Meeting folder") {
-                    recorder.revealMeetingFolder()
-                }
-                .disabled(recorder.latestMeetingFolder == nil)
-
-                if recorder.latestSummaryURL != nil, !recorder.isRecording {
-                    Button("Open Summary") {
-                        recorder.openSummary()
+                        Text(recorder.liveTextStatus)
+                            .font(Theme.font(11))
+                            .foregroundStyle(Theme.inkSoft)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        if let notice = recorder.audioNotice {
+                            Text(notice)
+                                .font(Theme.font(11))
+                                .foregroundStyle(Theme.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
                     }
                 }
+                .padding(14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .card()
 
-                if recorder.summaryIsPending, !recorder.isRecording {
-                    Button("Retry summary") {
-                        recorder.retrySummary()
-                    }
-                    .disabled(recorder.isBusy)
+                VStack(alignment: .leading, spacing: 10) {
+                    SectionLabel(text: "OPTIONS")
+                    ScreenOptions()
                 }
-            }
-            .buttonStyle(QuietButtonStyle())
+                .padding(14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .card()
 
-            Spacer(minLength: 0)
+                VStack(alignment: .leading, spacing: 8) {
+                    SectionLabel(text: "STATUS")
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        if recorder.isBusy {
+                            ProgressView().controlSize(.small).tint(Theme.accent)
+                        }
+                        Text(recorder.statusText)
+                            .font(Theme.font(12))
+                            .foregroundStyle(Theme.ink)
+                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 8)
+                    }
+
+                    if let label = recorder.lastMeetingLabel {
+                        Text("Last meeting: \(label)")
+                            .font(Theme.font(11))
+                            .foregroundStyle(Theme.inkSoft)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+
+                    HStack(spacing: 10) {
+                        Button("Open Meeting folder") {
+                            recorder.revealMeetingFolder()
+                        }
+                        .disabled(recorder.latestMeetingFolder == nil)
+
+                        if recorder.latestSummaryURL != nil, !recorder.isRecording {
+                            Button("Open Summary") {
+                                recorder.openSummary()
+                            }
+                        }
+
+                        if recorder.summaryIsPending, !recorder.isRecording {
+                            Button("Retry summary") {
+                                recorder.retrySummary()
+                            }
+                            .disabled(recorder.isBusy)
+                        }
+                    }
+                    .buttonStyle(QuietButtonStyle())
+                    .padding(.top, 2)
+                }
+                .padding(14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .card()
+
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 18)
+            .padding(.bottom, 20)
         }
-        .padding(.horizontal, 22)
-        .padding(.top, 34)
-        .padding(.bottom, 20)
         // Width is fixed; height grows with what is showing, so the bottom row is never cut off.
         .frame(width: 420)
         .frame(minHeight: 540, alignment: .top)
@@ -494,24 +514,34 @@ struct ContentView: View {
             // Clicking the window background drops the keyboard out of the text box.
             NSApp.keyWindow?.makeFirstResponder(nil)
         }
-        .preferredColorScheme(.dark)
     }
 
-    /// Title row: the DoBetter "+" mark, the app name, and a small wordmark on the right.
+    /// The blue header band: gold "+" and the app name centered (clear of the window buttons on
+    /// the left), the real DoBetter logo in light colors at the right.
     private var header: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            PlusMark(size: 13)
-                .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 1 }
-            Text("Better Note")
-                .font(Theme.font(22, .semibold))
-                .foregroundStyle(Theme.ink)
-            Spacer()
-            Text("DoBetter")
-                .font(Theme.font(11, .medium))
-                .foregroundStyle(Theme.inkSoft)
-                .tracking(1.2)
-                .textCase(.uppercase)
+        ZStack {
+            Theme.rail(dark: scheme == .dark, horizontal: true)
+            HStack(spacing: 7) {
+                PlusMark(size: 13)
+                Text("Better Note")
+                    .font(Theme.font(16, .semibold))
+                    .foregroundStyle(Color(hex: 0xF1F7FF))
+            }
+            HStack {
+                if Theme.drawFakeLights {
+                    HStack(spacing: 8) {
+                        ForEach([0xFF5F57, 0xFEBC2E, 0x28C840], id: \.self) { c in
+                            Circle().fill(Color(hex: UInt32(c))).frame(width: 12, height: 12)
+                        }
+                    }
+                }
+                Spacer()
+                DoBetterLogo(onDarkGround: true)
+                    .scaleEffect(0.8, anchor: .trailing)
+            }
+            .padding(.horizontal, 16)
         }
+        .frame(height: 52)
     }
 }
 
@@ -621,10 +651,11 @@ struct LevelMeter: View {
             GeometryReader { geometry in
                 ZStack(alignment: .leading) {
                     Rectangle()
-                        .fill(Theme.surface)
+                        .fill(Theme.tint)
                     Rectangle()
-                        .fill(level > 0.9 ? AnyShapeStyle(Theme.gold)
-                                          : AnyShapeStyle(Theme.brandGradient))
+                        .fill(level > 0.9 ? AnyShapeStyle(Theme.stop)
+                                          : AnyShapeStyle(LinearGradient(colors: [Theme.navy, Theme.lightBlue],
+                                                                         startPoint: .leading, endPoint: .trailing)))
                         .frame(width: max(0, min(1, CGFloat(level))) * geometry.size.width)
                         .animation(.linear(duration: 0.08), value: level)
                 }

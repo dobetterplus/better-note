@@ -13,6 +13,7 @@ It's for anyone who takes calls on a Mac and wants to keep plain files: the audi
 - Runs `claude -p` on the transcript to write a summary with a title, key points and action items.
 - Optionally records the meeting window as a video, or keeps screenshots with a written log of what was on screen.
 - Optionally shows a private Copilot panel during the call that suggests questions to ask.
+- Follows your Mac's light or dark mode.
 
 The app saves everything as ordinary files and uploads nothing itself. Summaries and the Copilot send text to Claude through the `claude` command.
 

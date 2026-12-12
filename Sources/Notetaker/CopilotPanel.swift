@@ -176,19 +176,18 @@ struct CopilotPanelView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(Theme.canvas.opacity(0.94))
+                .fill(Theme.surface)
         )
         .overlay(
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .strokeBorder(Theme.line, lineWidth: 1)
+                .strokeBorder(Theme.cardEdge, lineWidth: 1)
         )
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-        .preferredColorScheme(.dark)
     }
 
     private var header: some View {
         HStack(spacing: 7) {
-            PlusMark(size: 9, color: session.footer.isRunning ? Theme.gold : Theme.inkSoft.opacity(0.5))
+            PlusMark(size: 9, color: session.footer.isRunning ? Theme.gold : Theme.muted)
             Text("Copilot")
                 .font(Theme.font(12, .semibold))
                 .foregroundStyle(Theme.ink)
@@ -240,7 +239,9 @@ struct CopilotPanelView: View {
         VStack(alignment: .leading, spacing: 0) {
             Text("Already covered")
                 .font(Theme.font(9, .semibold))
-                .foregroundStyle(Theme.inkSoft)
+                .tracking(1.1)
+                .textCase(.uppercase)
+                .foregroundStyle(Theme.muted)
                 .padding(.horizontal, 12)
                 .padding(.top, 8)
                 .padding(.bottom, 4)
@@ -257,7 +258,7 @@ struct CopilotPanelView: View {
                             Image(systemName: item.isAsked ? "checkmark" : "clock")
                                 .font(.system(size: 9, weight: .bold))
                                 .foregroundStyle(item.isAsked
-                                                 ? Theme.gold
+                                                 ? Theme.accent
                                                  : Theme.inkSoft)
                                 .padding(.top, 2)
                             Text(item.text)
@@ -306,8 +307,8 @@ struct CopilotRow: View {
 
     private var tint: Color {
         switch item.kind {
-        case .ask: return Theme.lightBlue
-        case .probe: return Theme.gold
+        case .ask: return Theme.accent
+        case .probe: return Theme.ink
         case .conflict: return Theme.stop
         }
     }
@@ -319,7 +320,7 @@ struct CopilotRow: View {
                 .foregroundStyle(tint)
                 .padding(.horizontal, 6)
                 .padding(.vertical, 2)
-                .background(RoundedRectangle(cornerRadius: 3).fill(tint.opacity(0.16)))
+                .background(RoundedRectangle(cornerRadius: 5, style: .continuous).fill(item.kind == .probe ? Theme.gold.opacity(0.28) : item.kind == .conflict ? tint.opacity(0.16) : Theme.tint))
                 .padding(.top, 1)
 
             VStack(alignment: .leading, spacing: 3) {
@@ -340,7 +341,7 @@ struct CopilotRow: View {
             if item.isAsked {
                 Image(systemName: "checkmark")
                     .font(.system(size: 10, weight: .bold))
-                    .foregroundStyle(Theme.gold)
+                    .foregroundStyle(Theme.accent)
                     .padding(.top, 1)
                     .transition(.opacity)
             }

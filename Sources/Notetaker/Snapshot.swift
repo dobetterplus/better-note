@@ -27,33 +27,49 @@ enum Snapshot {
         let recorder = MeetingRecorder(snapshotDemo: true)
         recorder.loadSnapshotDemo(summaryFolder: demo)
 
-        let width: CGFloat = 420, height: CGFloat = 560
+        Theme.drawFakeLights = true
+        // Light and dark, the main window and the Copilot panel.
+        for (name, appearance) in [("light", NSAppearance.Name.aqua), ("dark", NSAppearance.Name.darkAqua)] {
+            let main = NSHostingView(rootView: ContentView().environmentObject(recorder))
+            write(main, width: 420, appearance: appearance, to: folder.appendingPathComponent("screenshot-\(name).png"))
+
+            let session = CopilotSession()
+            session.loadSnapshotDemo(expanded: true)
+            let panel = NSHostingView(rootView: CopilotPanelView(session: session) { _ in }.frame(width: 440))
+            write(panel, width: 440, appearance: appearance, to: folder.appendingPathComponent("copilot-\(name).png"))
+        }
+        // The plain name stays the light main window, as before.
+        try? FileManager.default.removeItem(at: folder.appendingPathComponent("screenshot.png"))
+        try? FileManager.default.copyItem(at: folder.appendingPathComponent("screenshot-light.png"),
+                                          to: folder.appendingPathComponent("screenshot.png"))
+        try? FileManager.default.removeItem(at: demo)
+    }
+
+    private static func write(_ view: NSHostingView<some View>, width: CGFloat, appearance: NSAppearance.Name, to url: URL) {
+        view.frame = NSRect(x: 0, y: 0, width: width, height: 400)
+        let height = ceil(max(view.fittingSize.height, 200))
         let window = NSWindow(contentRect: NSRect(x: -4000, y: -4000, width: width, height: height),
                               styleMask: [.borderless], backing: .buffered, defer: false)
-        window.appearance = NSAppearance(named: .aqua)
-        let view = NSHostingView(rootView: ContentView().environmentObject(recorder))
+        window.appearance = NSAppearance(named: appearance)
         view.frame = NSRect(x: 0, y: 0, width: width, height: height)
         window.contentView = view
         window.orderFrontRegardless()
         RunLoop.current.run(until: Date().addingTimeInterval(0.8))
         view.layoutSubtreeIfNeeded()
-        if let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) {
-            // Twice the points, so the picture is sharp on a Retina screen.
-            rep.size = view.bounds.size
-            let scaled = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(width * 2), pixelsHigh: Int(height * 2),
-                                          bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
-                                          colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
-            scaled.size = view.bounds.size
-            NSGraphicsContext.saveGraphicsState()
-            NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: scaled)
-            view.cacheDisplay(in: view.bounds, to: rep)
-            rep.draw(in: view.bounds)
-            NSGraphicsContext.restoreGraphicsState()
-            let url = folder.appendingPathComponent("screenshot.png")
-            try? scaled.representation(using: .png, properties: [:])?.write(to: url)
-            print("wrote", url.path)
-        }
+        guard let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
+        // Twice the points, so the picture is sharp on a Retina screen.
+        rep.size = view.bounds.size
+        let scaled = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(width * 2), pixelsHigh: Int(height * 2),
+                                      bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                                      colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+        scaled.size = view.bounds.size
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: scaled)
+        view.cacheDisplay(in: view.bounds, to: rep)
+        rep.draw(in: view.bounds)
+        NSGraphicsContext.restoreGraphicsState()
+        try? scaled.representation(using: .png, properties: [:])?.write(to: url)
+        print("wrote", url.path)
         window.orderOut(nil)
-        try? FileManager.default.removeItem(at: demo)
     }
 }

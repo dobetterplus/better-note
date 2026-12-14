@@ -15,31 +15,62 @@ It's for anyone who takes calls on a Mac and wants to keep plain files: the audi
 - Optionally shows a private Copilot panel during the call that suggests questions to ask.
 - Follows your Mac's light or dark mode.
 
-The app saves everything as ordinary files and uploads nothing itself. Summaries and the Copilot send text to Claude through the `claude` command.
+The app saves everything as ordinary files and uploads nothing itself. Summaries and the Copilot send text to Claude through the `claude` command, so you need a Claude account that includes Claude Code (Pro, Max, Team or similar). The free Claude plan doesn't.
 
-## Requirements
+## Install
 
-- macOS 26 or newer.
-- A Swift 6 toolchain: Xcode 26, or the Xcode Command Line Tools. No Xcode project is needed.
-- The `claude` command (Claude Code), installed and signed in. Better Note looks for it in `~/.local/bin`, `/opt/homebrew/bin` and `/usr/local/bin`.
-- Optional: `ffmpeg` at `/opt/homebrew/bin/ffmpeg`, used as a fallback audio encoder.
+You don't need to know how to code. It takes about fifteen minutes, most of it waiting on downloads.
 
-macOS will ask for these permissions the first time they are needed:
+1. Check your Mac's version: Apple menu, then About This Mac. You need macOS 26 or newer.
+2. Open Terminal (in Applications, inside the Utilities folder).
+3. Paste this line and press Return, then click Install on the box that comes up. It installs Apple's free developer tools, which is how Better Note gets built on your Mac. Wait for it to finish.
 
-- Microphone, to record your side.
-- System audio recording, to record the other side.
-- Screen recording, only if you turn on video or screen capture.
-- Notifications, to tell you when a summary is ready.
+   ```
+   xcode-select --install
+   ```
 
-## Build
+4. Install Claude Code, which Better Note uses to write your summaries. Paste this line and press Return. It shows no progress while it downloads, so give it a minute.
 
-    ./build.sh --open
+   ```
+   curl -fsSL https://claude.ai/install.sh | bash
+   ```
 
-That compiles the app, makes `build/Better Note.app` and opens it. Use `./build.sh --install` to copy it to `/Applications` instead.
+5. Close Terminal and open it again, then type `claude` and press Return. Follow the prompts in your browser to sign in. Once you're signed in, close Terminal and open it once more.
+6. Paste these lines into Terminal one at a time, pressing Return after each. The last one opens the app.
 
-To sign the app with your own certificate, set `NOTETAKER_SIGNING_IDENTITY`. Without one the app is signed ad hoc, which works, but macOS asks for the permissions again after each rebuild. `NOTETAKER_BUNDLE_ID` changes the app's bundle ID.
+   ```
+   git clone https://github.com/dobetterplus/better-note.git
+   cd better-note
+   ./build.sh --install
+   open "/Applications/Better Note.app"
+   ```
 
-Run `swift build` for a plain debug build.
+Better Note is now in your Applications folder.
+
+## First run
+
+macOS asks for each permission the first time it's needed. Allow them all.
+
+1. Start a recording. macOS asks for Microphone, so it can record your side of the call. Allow it.
+2. macOS also asks to let Better Note record your Mac's audio, so it can capture everyone else. Allow it. If you miss the box or say no, open System Settings, then Privacy & Security, then Screen & System Audio Recording, and turn Better Note on.
+3. Screen recording uses that same Screen & System Audio Recording page. You only need it if you turn on video or screen capture. If Better Note says it can't record the screen, turn it on there.
+4. macOS may ask to allow Notifications. Allow it, and Better Note tells you when a summary is ready.
+5. The first time you transcribe, macOS may download Apple's speech language files. That happens once and needs an internet connection.
+6. If you turn a permission on after Better Note is already open, quit the app and open it again.
+
+If you said no to Microphone and macOS doesn't ask again, open System Settings, then Privacy & Security, then Microphone, and turn Better Note on.
+
+Each meeting is saved in its own folder under `~/Documents/Better Note`.
+
+## Update
+
+To get the newest version, open Terminal and paste:
+
+```
+cd better-note && git pull && ./build.sh --install
+```
+
+If Terminal says it can't find the `better-note` folder, run `cd ~` first and try again. Then quit Better Note and open it again.
 
 ## Where files go
 
@@ -72,6 +103,20 @@ The Copilot reads your playbook file, if you set one, and suggests which questio
 
 - The other side of the call is always labeled "Others".
 - The "road capture" feature, which processes voice memos from an iCloud folder, is built around the author's setup and is unlikely to be useful as is.
+
+## For developers
+
+Better Note needs macOS 26 or newer and a Swift 6 toolchain: Xcode 26, or the Xcode Command Line Tools. No Xcode project is needed.
+
+`./build.sh --open` compiles the app, makes `build/Better Note.app` and opens it. `./build.sh --install` copies it to `/Applications` instead and removes the build copy. `swift build` makes a plain debug build.
+
+Summaries and the Copilot need the `claude` command (Claude Code), installed and signed in. Better Note looks for it in `~/.local/bin`, `/opt/homebrew/bin` and `/usr/local/bin`.
+
+Optional: `ffmpeg` at `/opt/homebrew/bin/ffmpeg` is used as a fallback audio encoder if the built-in one fails.
+
+`build.sh` signs the app with a local certificate named "Notetaker Local Signing" if you have one. To use your own certificate, set `NOTETAKER_SIGNING_IDENTITY`. Without a certificate the app is signed ad hoc, which works, but macOS asks for the permissions again after each rebuild. `./build.sh --reset-permissions` forgets the Microphone and Screen Recording grants for the app, if macOS ever gets stuck. `NOTETAKER_BUNDLE_ID` changes the app's bundle ID, which is `com.chriscordon.notetaker` by default. If you fork the app and publish it, change the bundle ID and use your own name and icon.
+
+To check your build, run `.build/release/Notetaker --selftest` after a build. It records a real 20-second test meeting, so it uses your microphone and your Mac's audio and asks for the same permissions.
 
 ## License
 

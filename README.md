@@ -1,10 +1,25 @@
+<img src="docs/banner.png" width="100%" alt="Better Note">
+
 # Better Note
 
 A Mac app that records a call from your own Mac, with no bot joining the meeting, then writes a transcript and a short summary.
 
-![Better Note](docs/screenshot.png)
-
 It's for anyone who takes calls on a Mac and wants to keep plain files: the audio, a timestamped transcript, and a summary written by your own Claude subscription.
+
+<img src="docs/demo.webp" width="100%" alt="A video call being recorded. The Copilot suggests questions, then the finished summary appears.">
+
+## A closer look
+
+The call, the company and the notes in these pictures are made up.
+
+<table>
+<tr>
+<td width="50%" valign="top"><strong>The summary</strong><br><br><img src="docs/summary.png" width="100%" alt="A call summary with action items and open questions"><br><br>What was said, who owes what, and what is still open. Each line has the time it came up.</td>
+<td width="50%" valign="top"><strong>The Copilot</strong><br><br><img src="docs/copilot.png" width="100%" alt="The Copilot panel with three suggestions"><br><br>Suggests a question to ask, and points out when two answers don&#39;t match.</td>
+</tr>
+</table>
+
+<p align="center"><img src="docs/window.png" width="75%" alt="The Better Note window in light and dark"><br>One small window, in light or dark.</p>
 
 ## What it does
 
